@@ -1,0 +1,293 @@
+<style>
+  :root{
+    --paper:#FAFAF8; --clarity:#F2F1EE; --ghost:#E8E6E0; --rule:#D8D5CE;
+    --ink:#0A0A10; --i72:rgba(10,10,16,.72); --i64:rgba(10,10,16,.64); --i50:rgba(10,10,16,.50); --i40:rgba(10,10,16,.40);
+    --amber:#D4890F; --amber-deep:#A8690A; --amber-soft:rgba(212,137,15,.10); --amber-edge:rgba(212,137,15,.32);
+    --mint:#3A6B54; --mint-soft:rgba(58,107,84,.10); --red:#C8453A; --bar:#242848; --grey:#87837A;
+    --shadow-card:inset 0 1px 0 rgba(255,255,255,.6),0 1px 1px rgba(38,28,12,.04),0 3px 8px rgba(38,28,12,.05);
+    --shadow-soft:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(38,28,12,.05);
+    --shadow-hover:inset 0 1px 0 rgba(255,255,255,.6),0 2px 4px rgba(38,28,12,.05),0 10px 24px rgba(38,28,12,.09);
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Menlo","Consolas",monospace;
+    --glow-amber:0 0 0 1px var(--amber-edge),0 0 10px rgba(212,137,15,.30);
+  }
+  *{box-sizing:border-box}
+  .atlas{
+    font-family:var(--sans); color:var(--ink); font-size:14.5px; line-height:1.55; letter-spacing:-.01em;
+    background-color:var(--paper);
+    background-image:
+      radial-gradient(1200px 620px at 50% -14%, rgba(255,252,246,.9), rgba(255,252,246,0) 64%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+    background-repeat:no-repeat,repeat; background-size:100% 100%,140px 140px;
+    min-height:100vh; display:grid; grid-template-columns:206px 1fr;
+  }
+  .mono{font-family:var(--mono)}
+  .caps{font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:var(--i40)}
+  .tnum{font-variant-numeric:tabular-nums}
+
+  /* rail */
+  .rail{background:var(--clarity); border-right:1px solid var(--rule); padding:14px 12px; display:flex; flex-direction:column; gap:2px; min-height:100vh}
+  .brand{display:flex; align-items:center; gap:8px; padding:6px 8px 14px; font-weight:600; font-size:15px}
+  .brand svg{width:20px; height:19px}
+  .railcap{font-family:var(--mono); font-size:9px; text-transform:uppercase; letter-spacing:.12em; color:var(--i40); padding:16px 8px 6px}
+  .nav{display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:6px; font-size:13px; color:var(--i72); cursor:default}
+  .nav svg{width:17px;height:17px;stroke:var(--i40);stroke-width:1.5;fill:none}
+  .nav.active{background:var(--paper); color:var(--ink); font-weight:500; position:relative}
+  .nav.active::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;background:var(--amber);border-radius:1px}
+  .nav.active svg{stroke:var(--amber-deep)}
+  .watch{display:flex; align-items:center; gap:10px; padding:8px; margin-top:2px; border-radius:6px; background:var(--amber-soft)}
+  .logo-sq{width:18px;height:18px;border-radius:4px;background:#111;display:grid;place-items:center;color:#fff;font-size:9px;font-weight:600;flex:none}
+  .glow{box-shadow:var(--glow-amber); border-radius:4px}
+  .dot{width:6px;height:6px;border-radius:50%;flex:none}
+  .dot.mint{background:var(--mint); animation:pulse 2.6s cubic-bezier(.16,1,.3,1) infinite; --ring:rgba(58,107,84,.5)}
+  .dot.amber{background:var(--amber); animation:pulse 2.6s cubic-bezier(.16,1,.3,1) infinite; --ring:rgba(212,137,15,.5)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 var(--ring)}70%{box-shadow:0 0 0 5px transparent}100%{box-shadow:0 0 0 0 transparent}}
+  @media (prefers-reduced-motion:reduce){.dot{animation:none}}
+
+  /* top bar */
+  .main{display:flex; flex-direction:column; min-width:0}
+  .bar{display:flex; align-items:center; gap:14px; padding:11px 18px; border-bottom:1px solid var(--ghost); background:var(--paper); position:sticky; top:0; z-index:5; flex-wrap:wrap}
+  .pill{border:1px solid var(--i40); background:var(--paper); border-radius:5px; padding:1px 3px; display:inline-flex}
+  .pill button{border:1px solid transparent; background:none; font:inherit; font-size:13px; padding:4px 10px; border-radius:5px; color:var(--i64); cursor:default; display:inline-flex; align-items:center; gap:6px}
+  .pill button.on{background:var(--paper); border-color:var(--rule); color:var(--ink); font-weight:500}
+  .swatch{width:8px;height:8px;border-radius:2px;flex:none}
+  .search{flex:1; min-width:120px; max-width:270px; border:1px solid var(--ghost); border-radius:5px; padding:7px 11px; color:var(--i40); font-size:13px; background:var(--paper)}
+  .catpill{border:1px solid rgba(10,10,16,.1); background:var(--clarity); border-radius:5px; padding:6px 10px; font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:var(--i64)}
+
+  /* content */
+  .content{padding:22px 26px 60px; max-width:1240px; width:100%; margin:0 auto; display:flex; flex-direction:column; gap:26px}
+  .ph .caps{margin-bottom:6px}
+  .ph h1{font-size:21px; font-weight:600; letter-spacing:-.015em; margin:0}
+  .ph p{color:var(--i64); margin:6px 0 0; max-width:66ch}
+  .toc{display:flex; flex-wrap:wrap; gap:6px; align-items:center; border:1px solid var(--ghost); background:var(--paper); border-radius:6px; padding:12px 16px; box-shadow:var(--shadow-soft)}
+  .chip{border:1px solid var(--ghost); background:var(--clarity); border-radius:5px; padding:5px 10px; font-size:12.5px; color:var(--i64)}
+  .chip.on{border-color:var(--amber-edge); background:var(--amber-soft); color:var(--amber-deep)}
+
+  .keyreads{border:1px solid var(--ghost); background:var(--clarity); border-radius:10px; padding:18px}
+  .kr-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:12px; flex-wrap:wrap}
+  .kr-head .lbl{font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:var(--amber-deep); display:flex; align-items:center; gap:6px}
+  .kr-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+  @media (max-width:1100px){.kr-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:640px){.kr-grid{grid-template-columns:1fr}}
+  .card{border:1px solid var(--ghost); background:var(--paper); border-radius:6px; padding:16px; box-shadow:var(--shadow-soft); display:flex; flex-direction:column; gap:10px}
+  .eyebrow{display:flex; align-items:center; gap:7px; font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:var(--i40)}
+  .tdot{width:6px;height:6px;border-radius:50%;flex:none}
+  .stat{font-family:var(--mono); font-size:28px; font-weight:500; letter-spacing:-.01em; line-height:1}
+  .stat small{font-family:var(--sans); font-size:12.5px; color:var(--i40); font-weight:400; letter-spacing:0}
+  .hl{font-weight:600; font-size:14.5px; line-height:1.3}
+  .det{font-size:13px; color:var(--i64); line-height:1.5}
+  .vpill{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--ghost); background:var(--clarity); border-radius:5px; padding:4px 8px; font-size:12px; color:var(--i64)}
+  .receipts{display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--i40)}
+
+  .assess{border:1px solid var(--ghost); background:var(--clarity); border-radius:10px; padding:18px 22px; box-shadow:var(--shadow-soft)}
+  .assess .eyebrow{color:var(--amber-deep); margin-bottom:8px}
+  .assess h2{font-size:21px; font-weight:600; letter-spacing:-.015em; margin:0}
+  .assess p{color:var(--i64); margin:8px 0 0; max-width:78ch}
+
+  .statgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+  @media (max-width:900px){.statgrid{grid-template-columns:repeat(2,1fr)}}
+  .scard{border:1px solid var(--ghost); background:var(--paper); border-radius:6px; padding:14px 16px; box-shadow:var(--shadow-soft)}
+  .scard .lbl{display:flex; align-items:center; gap:6px; font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--i40)}
+  .scard .row{display:flex; align-items:flex-end; justify-content:space-between; gap:8px; margin-top:4px}
+  .scard .big{font-size:22px; font-weight:500; line-height:1}
+  .scard .pct{font-family:var(--mono); font-size:12.5px; color:var(--i40)}
+  .track{height:6px; border-radius:99px; background:var(--clarity); overflow:hidden; margin-top:9px}
+  .fill{height:100%; border-radius:99px; opacity:.85}
+  .scard .sub{font-size:12.5px; color:var(--i40); margin-top:5px}
+
+  /* table */
+  .panel{border:1px solid var(--ghost); background:var(--paper); border-radius:6px; box-shadow:var(--shadow-card); overflow:hidden}
+  .panel-h{padding:13px 16px; border-bottom:1px solid var(--ghost)}
+  .panel-h h3{margin:0; font-size:17px; font-weight:500}
+  .panel-h p{margin:3px 0 0; font-size:12.5px; color:var(--i40)}
+  .twrap{padding:10px 14px 14px; overflow-x:auto}
+  table{width:100%; border-collapse:separate; border-spacing:0 3px; font-size:13px}
+  th{font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:var(--i40); text-align:left; padding:8px 14px; font-weight:500; white-space:nowrap}
+  th.r,td.r{text-align:right; font-variant-numeric:tabular-nums}
+  td{background:#fff; border-top:1px solid var(--ghost); border-bottom:1px solid var(--ghost); padding:10px 14px; vertical-align:middle}
+  tr td:first-child{border-left:1px solid var(--ghost); border-radius:5px 0 0 5px}
+  tr td:last-child{border-right:1px solid var(--ghost); border-radius:0 5px 5px 0}
+  tr.anchor td{background:var(--amber-soft)}
+  tr.anchor td:first-child{border-left:3px solid var(--amber)}
+  tr:hover td{background:#FFF7EC; border-color:var(--amber-edge)}
+  tr.anchor:hover td{background:var(--amber-soft)}
+  .valcell{position:relative; text-align:right}
+  .valbar{position:absolute; right:0; top:50%; transform:translateY(-50%); height:6px; border-radius:3px 0 0 3px; background:linear-gradient(to right,transparent,rgba(212,137,15,.20) 40%,rgba(212,137,15,.42)); pointer-events:none}
+  .valcell .v{position:relative; z-index:1; font-weight:600}
+  .co{display:flex; align-items:center; gap:9px}
+  .cohort{font-family:var(--mono); font-size:9px; text-transform:uppercase; letter-spacing:.06em; padding:2px 6px; border-radius:3px}
+  .co-ai{background:rgba(36,40,72,.1); color:var(--bar)}
+  .co-inc{background:rgba(135,131,122,.14); color:#6E6A61}
+
+  .note{border:1px solid var(--amber-edge); background:var(--amber-soft); border-radius:6px; padding:12px 15px; font-size:13px; color:var(--i64); display:flex; gap:10px; align-items:flex-start}
+  .note b{color:var(--ink)}
+  .footnote{font-size:12px; color:var(--i40); text-align:center; padding-top:6px}
+  a{color:inherit}
+</style>
+
+<div class="atlas">
+  <!-- RAIL -->
+  <aside class="rail">
+    <div class="brand">
+      <svg viewBox="0 0 54 52" aria-hidden="true"><path fill="#0A0A10" d="M2 40 L22 4 L26 4 L10 40 Z"/><path fill="#0A0A10" d="M28 12 L46 12 L34 34 L26 34 Z"/><path fill="#0A0A10" d="M12 42 L40 42 L30 50 L20 50 Z"/></svg>
+      Airframe
+    </div>
+    <div class="railcap">Surfaces</div>
+    <div class="nav active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Today</div>
+    <div class="nav"><svg viewBox="0 0 24 24"><path d="M14 4l6 6M4 20l7-7M14 4l6 6-9 9-6-6z"/></svg>Threats</div>
+    <div class="nav"><svg viewBox="0 0 24 24"><path d="M8 7h13M8 7l3-3M8 7l3 3M16 17H3M16 17l-3-3M16 17l-3 3"/></svg>Displacements</div>
+    <div class="nav"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Standing</div>
+    <div class="nav"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>AI Visibility</div>
+    <div class="nav"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Category Map</div>
+    <div class="railcap">Watching</div>
+    <div class="watch">
+      <span class="dot amber"></span>
+      <span class="logo-sq glow">D</span>
+      <span style="font-size:13px; font-weight:500">Decagon</span>
+    </div>
+    <div style="margin-top:auto; padding:14px 8px 0"><span class="caps">174 vendors · Market analyst</span></div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- TOP BAR -->
+    <div class="bar">
+      <span style="display:flex;align-items:center;gap:9px;font-weight:500;font-size:13px">
+        <svg viewBox="0 0 54 52" width="17" height="16" aria-hidden="true"><path fill="#0A0A10" d="M2 40 L22 4 L26 4 L10 40 Z"/><path fill="#0A0A10" d="M28 12 L46 12 L34 34 L26 34 Z"/><path fill="#0A0A10" d="M12 42 L40 42 L30 50 L20 50 Z"/></svg>
+        Today
+      </span>
+      <span class="catpill">Customer Support AI</span>
+      <span class="search">Search pages, vendors…</span>
+      <span class="pill">
+        <button>Market</button>
+        <button class="on"><span class="swatch" style="background:var(--amber)"></span>Decagon</button>
+      </span>
+      <span class="pill">
+        <button class="on">All 174</button>
+        <button><span class="swatch" style="background:var(--grey)"></span>Incumbents 92</button>
+        <button><span class="swatch" style="background:var(--bar)"></span>AI-Native 82</button>
+      </span>
+      <span style="display:inline-flex;align-items:center;gap:8px" class="caps"><span class="dot mint"></span>Live · today</span>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+      <div class="ph">
+        <div class="caps">Market analyst</div>
+        <h1>Today</h1>
+        <p>What changed in Customer Support AI, who's moving, and where Decagon sits, at a glance.</p>
+      </div>
+
+      <div class="toc">
+        <span class="caps" style="margin-right:4px">On this page</span>
+        <span class="chip on">What changed</span>
+        <span class="chip">Who is pulling ahead</span>
+        <span class="chip">Who is vulnerable</span>
+        <span class="chip">Trust &amp; provenance</span>
+      </div>
+
+      <!-- KEY READS -->
+      <div class="keyreads">
+        <div class="kr-head">
+          <span class="lbl">◆ Key reads</span>
+          <span style="font-size:12.5px;color:var(--i40)">The moves you would miss without Atlas</span>
+        </div>
+        <div class="kr-grid">
+          <div class="card">
+            <div class="eyebrow"><span class="tdot" style="background:var(--amber)"></span>Momentum</div>
+            <div class="stat">$3.6B <small>Salesforce, June 2026</small></div>
+            <div class="hl">The board's top-scoring name is being acquired away.</div>
+            <div class="det">Intercom still leads on momentum, but its agreed sale means the share it keeps winning now accrues to an incumbent, not an independent challenger.</div>
+            <div><span class="vpill">▪ Intercom</span></div>
+            <div class="receipts">Receipts &nbsp;↗ salesforce.com&nbsp;&nbsp;↗ techcrunch.com</div>
+          </div>
+          <div class="card">
+            <div class="eyebrow"><span class="tdot" style="background:var(--grey)"></span>Switching</div>
+            <div class="stat">65 <small>leaving Zendesk</small></div>
+            <div class="hl">The category's churn drains through one door.</div>
+            <div class="det">Zendesk is the single largest source of switching, and 26 of those departures, 40%, land at Gorgias alone.</div>
+            <div style="display:flex;gap:8px"><span class="vpill">▪ Zendesk</span><span class="vpill">▪ Gorgias</span></div>
+          </div>
+          <div class="card">
+            <div class="eyebrow"><span class="tdot" style="background:var(--amber)"></span>AI visibility</div>
+            <div class="stat">81.6 <small>answer-engine score</small></div>
+            <div class="hl">AI answers still name the incumbents.</div>
+            <div class="det">Zendesk tops answer-engine visibility while the strongest AI-native, Sierra, sits 5th. The models buyers lean on to build shortlists have not caught up to who is winning share.</div>
+            <div><span class="vpill">▪ Zendesk</span></div>
+          </div>
+          <div class="card">
+            <div class="eyebrow"><span class="tdot" style="background:var(--mint)"></span>Reconciled</div>
+            <div class="stat">$15.8B <small>Sierra, 4th on momentum</small></div>
+            <div class="hl">The real leaders are hiding in plain sight.</div>
+            <div class="det">Sierra and Decagon are among the most valuable independents in the category, yet the scoring still seats them mid-board because they are too new to have logged the switching it rewards.</div>
+            <div style="display:flex;gap:8px"><span class="vpill">▪ Sierra</span><span class="vpill">▪ Decagon</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ASSESSMENT -->
+      <div class="assess">
+        <div class="eyebrow"><span class="tdot" style="background:var(--amber)"></span>Airframe assessment</div>
+        <h2>AI Player Gaining Momentum</h2>
+        <p>With 82 of 174 vendors being AI-native and challengers like Gorgias, Pylon, and Sierra pulling ahead of legacy suites, AI-native players are actively capturing share in a category where proven deflection KPIs make displacement compelling.</p>
+      </div>
+
+      <!-- STAT GRID WITH PROPORTION BARS (from Standing) -->
+      <div>
+        <div class="caps" style="margin-bottom:8px">Where Decagon stands · share of 13 scored dimensions</div>
+        <div class="statgrid">
+          <div class="scard">
+            <div class="lbl"><span class="tdot" style="background:var(--amber)"></span>Dimensions scored</div>
+            <div class="row"><span class="big tnum">13</span></div>
+            <div class="sub">vs 174 vendors</div>
+          </div>
+          <div class="scard">
+            <div class="lbl"><span class="tdot" style="background:var(--mint)"></span>Strengths to defend</div>
+            <div class="row"><span class="big tnum">8</span><span class="pct">62%</span></div>
+            <div class="track"><div class="fill" style="width:62%;background:var(--mint)"></div></div>
+            <div class="sub">≥ 66th percentile</div>
+          </div>
+          <div class="scard">
+            <div class="lbl"><span class="tdot" style="background:var(--amber)"></span>At par</div>
+            <div class="row"><span class="big tnum">3</span><span class="pct">23%</span></div>
+            <div class="track"><div class="fill" style="width:23%;background:var(--amber)"></div></div>
+            <div class="sub">34–66th percentile</div>
+          </div>
+          <div class="scard">
+            <div class="lbl"><span class="tdot" style="background:var(--red)"></span>Gaps to close</div>
+            <div class="row"><span class="big tnum">2</span><span class="pct">15%</span></div>
+            <div class="track"><div class="fill" style="width:15%;background:var(--red)"></div></div>
+            <div class="sub">≤ 34th percentile</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REGISTER-STYLE TABLE -->
+      <div class="panel">
+        <div class="panel-h">
+          <h3>Software leaders</h3>
+          <p>Full 174-vendor landscape, click any row for the full profile · 50-years Register table style</p>
+        </div>
+        <div class="twrap">
+          <table>
+            <thead><tr><th>Company</th><th class="r">Value / FTE</th><th class="r">Value</th><th class="r">Funding</th><th class="r">FTE</th><th class="r">Founded</th></tr></thead>
+            <tbody>
+              <tr><td><span class="co"><span class="logo-sq" style="background:#242848">S</span>Sierra <span class="cohort co-ai">AI-native</span></span></td><td class="r tnum">$79M</td><td class="valcell"><span class="valbar" style="width:100%"></span><span class="v tnum">$15.8B</span></td><td class="r tnum">$1.59B</td><td class="r tnum">200</td><td class="r tnum">2023</td></tr>
+              <tr class="anchor"><td><span class="co"><span class="logo-sq glow" style="background:#111">D</span>Decagon <span class="cohort co-ai">AI-native</span></span></td><td class="r tnum">$45M</td><td class="valcell"><span class="valbar" style="width:28%"></span><span class="v tnum">$4.5B</span></td><td class="r tnum">$481M</td><td class="r tnum">100</td><td class="r tnum">2023</td></tr>
+              <tr><td><span class="co"><span class="logo-sq" style="background:#242848">Z</span>Zendesk <span class="cohort co-inc">Incumbent</span></span></td><td class="r tnum">$0.6M</td><td class="valcell"><span class="valbar" style="width:63%"></span><span class="v tnum">$9.9B</span></td><td class="r tnum">—</td><td class="r tnum">6,700</td><td class="r tnum">2007</td></tr>
+              <tr><td><span class="co"><span class="logo-sq" style="background:#5039b5">C</span>Cresta <span class="cohort co-ai">AI-native</span></span></td><td class="r tnum">$3.6M</td><td class="valcell"><span class="valbar" style="width:10%"></span><span class="v tnum">$1.6B</span></td><td class="r tnum">$270M</td><td class="r tnum">445</td><td class="r tnum">2017</td></tr>
+              <tr><td><span class="co"><span class="logo-sq" style="background:#242848">G</span>Gorgias <span class="cohort co-ai">AI-native</span></span></td><td class="r tnum">$1.1M</td><td class="valcell"><span class="valbar" style="width:3%"></span><span class="v tnum">$531M</span></td><td class="r tnum">$68M</td><td class="r tnum">490</td><td class="r tnum">2015</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="note">
+        <span class="dot amber" style="margin-top:4px"></span>
+        <div><b>This is a static preview of the redesign</b>, rendered from Atlas's own design tokens — the real app is interactive (⌘K palette, vendor-lens toggle, live feeds, hover-lift, sortable tables). Sample figures shown; the working build reads the live category dataset.</div>
+      </div>
+
+      <div class="footnote">Atlas · competitive intelligence · redesign preview · light &amp; tactile direction</div>
+    </div>
+  </div>
+</div>
